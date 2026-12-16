@@ -1,0 +1,29 @@
+# .NET / WinUI 3 build outputs
+bin/
+obj/
+*.user
+*.suo
+*.cache
+*.pdb
+*.log
+*.tmp
+
+# Visual Studio & IDE
+.vs/
+.vscode/
+*.vsidx
+
+# Local runtime data & secrets (never commit!)
+*.db
+*.db-shm
+*.db-wal
+*.dat
+*.token
+token.txt
+token.json
+*.env
+appsettings.local.json
+
+# OS files
+Thumbs.db
+Desktop.ini

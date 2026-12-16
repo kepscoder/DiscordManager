@@ -1,0 +1,308 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Page
+    x:Class="DiscordManager.Views.GuildsPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:models="using:DiscordManager.Models"
+    xmlns:svc="using:DiscordManager.Services"
+    Background="Transparent">
+
+    <Grid RowSpacing="14">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- Header -->
+        <Grid Grid.Row="0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <StackPanel Spacing="4">
+                <TextBlock Text="{x:Bind ViewModel.Loc.GuildsHeader, Mode=OneWay}" Style="{StaticResource PageTitleStyle}" />
+                <TextBlock Text="{x:Bind ViewModel.Loc.GuildsSubheader, Mode=OneWay}" Style="{StaticResource PageSubtitleStyle}" />
+            </StackPanel>
+
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                <Button
+                    Click="LeaveSelectedGuilds_Click"
+                    IsEnabled="{x:Bind ViewModel.IsRunning, Mode=OneWay, Converter={StaticResource InvBool}}"
+                    Style="{StaticResource DangerButtonStyle}">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <FontIcon Glyph="&#xF3B1;" FontSize="12" />
+                        <TextBlock Text="{x:Bind ViewModel.Loc.LeaveSelectedGuildsButton, Mode=OneWay}" FontSize="12" />
+                    </StackPanel>
+                </Button>
+
+                <Button
+                    Command="{x:Bind ViewModel.StopOperationCommand}"
+                    Visibility="{x:Bind ViewModel.IsRunning, Mode=OneWay, Converter={StaticResource BoolToVis}}"
+                    Style="{StaticResource SubtleButtonStyle}">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <FontIcon Glyph="&#xE71A;" FontSize="12" Foreground="{StaticResource WarningAmberBrush}" />
+                        <TextBlock Text="{x:Bind ViewModel.Loc.Stop, Mode=OneWay}" FontSize="12" />
+                    </StackPanel>
+                </Button>
+
+                <Button Command="{x:Bind ViewModel.RefreshCommand}" Style="{StaticResource SubtleButtonStyle}">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <FontIcon Glyph="&#xE72C;" FontSize="12" />
+                        <TextBlock Text="{x:Bind ViewModel.Loc.Refresh, Mode=OneWay}" FontSize="12" />
+                    </StackPanel>
+                </Button>
+            </StackPanel>
+        </Grid>
+
+        <ProgressBar
+            Grid.Row="1"
+            Minimum="0"
+            Maximum="100"
+            Value="{x:Bind ViewModel.ProgressValue, Mode=OneWay}"
+            IsIndeterminate="{x:Bind ViewModel.IsProgressIndeterminate, Mode=OneWay}"
+            Visibility="{x:Bind ViewModel.IsRunning, Mode=OneWay, Converter={StaticResource BoolToVis}}" />
+
+        <InfoBar
+            Grid.Row="2"
+            IsOpen="{x:Bind ViewModel.HasStatusMessage, Mode=OneWay}"
+            IsClosable="False"
+            Message="{x:Bind ViewModel.StatusMessage, Mode=OneWay}"
+            Severity="{x:Bind GetSeverity(ViewModel.IsErrorStatus), Mode=OneWay}" />
+
+        <!-- Split View: Left Server List + Right Channel Cleaner & Live Console -->
+        <Grid Grid.Row="3" ColumnSpacing="14">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="1.15*" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <!-- LEFT: Server List -->
+            <Border Grid.Column="0" Style="{StaticResource CompactGlassCardStyle}">
+                <Grid RowSpacing="10">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+
+                    <Grid Grid.Row="0" ColumnSpacing="6">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBox
+                            Grid.Column="0"
+                            Text="{x:Bind ViewModel.SearchQuery, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                            PlaceholderText="{x:Bind ViewModel.Loc.GuildSearchPlaceholder, Mode=OneWay}"
+                            Background="{StaticResource InputBgBrush}"
+                            BorderBrush="{StaticResource GlassCardBorderBrush}"
+                            CornerRadius="8" />
+                        <Button
+                            Grid.Column="1"
+                            Content="{x:Bind ViewModel.Loc.SelectAll, Mode=OneWay}"
+                            Command="{x:Bind ViewModel.SelectAllLeavableCommand}"
+                            Style="{StaticResource SubtleButtonStyle}"
+                            FontSize="11" />
+                        <Button
+                            Grid.Column="2"
+                            Content="{x:Bind ViewModel.Loc.ClearSelection, Mode=OneWay}"
+                            Command="{x:Bind ViewModel.ClearSelectionCommand}"
+                            Style="{StaticResource SubtleButtonStyle}"
+                            FontSize="11" />
+                    </Grid>
+
+                    <TextBlock
+                        Grid.Row="1"
+                        Text="{x:Bind ViewModel.Loc.GuildOwnerProtectedNote, Mode=OneWay}"
+                        FontSize="11"
+                        Foreground="{StaticResource MutedTextBrush}" />
+
+                    <TextBlock
+                        Grid.Row="2"
+                        Text="{x:Bind ViewModel.Loc.NoGuildsFound, Mode=OneWay}"
+                        Foreground="{StaticResource MutedTextBrush}"
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Center"
+                        Visibility="{x:Bind ViewModel.HasNoGuilds, Mode=OneWay, Converter={StaticResource BoolToVis}}" />
+
+                    <ListView
+                        Grid.Row="2"
+                        ItemsSource="{x:Bind ViewModel.FilteredGuilds}"
+                        SelectedItem="{x:Bind ViewModel.SelectedGuild, Mode=TwoWay}"
+                        SelectionMode="Single">
+                        <ListView.ItemContainerStyle>
+                            <Style TargetType="ListViewItem">
+                                <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                                <Setter Property="Padding" Value="0,4" />
+                            </Style>
+                        </ListView.ItemContainerStyle>
+                        <ListView.ItemTemplate>
+                            <DataTemplate x:DataType="models:SelectableGuildItem">
+                                <Border
+                                    CornerRadius="8"
+                                    Padding="10,8"
+                                    Background="{StaticResource GlassSubtleBackground}"
+                                    BorderBrush="{StaticResource GlassCardBorderBrush}"
+                                    BorderThickness="1">
+                                    <Grid ColumnSpacing="10">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+
+                                        <CheckBox
+                                            Grid.Column="0"
+                                            MinWidth="24"
+                                            IsChecked="{x:Bind IsSelected, Mode=TwoWay}"
+                                            IsEnabled="{x:Bind CanLeave, Mode=OneWay}"
+                                            VerticalAlignment="Center" />
+
+                                        <PersonPicture
+                                            Grid.Column="1"
+                                            Width="36"
+                                            Height="36"
+                                            ProfilePicture="{x:Bind IconUrl, Converter={StaticResource StrToImg}}"
+                                            DisplayName="{x:Bind Name}" />
+
+                                        <StackPanel Grid.Column="2" VerticalAlignment="Center" Spacing="2">
+                                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                                <TextBlock Text="{x:Bind Name}" FontWeight="SemiBold" FontSize="13" TextTrimming="CharacterEllipsis" />
+                                                <Border
+                                                    CornerRadius="4"
+                                                    Padding="5,1"
+                                                    Background="{StaticResource WarningAmberSubtleBrush}"
+                                                    Visibility="{x:Bind IsOwner, Converter={StaticResource BoolToVis}}">
+                                                    <TextBlock Text="{x:Bind svc:ServiceLocator.Localization.OwnerBadge, Mode=OneWay}" FontSize="9" FontWeight="Bold" Foreground="{StaticResource WarningAmberBrush}" />
+                                                </Border>
+                                                <Border
+                                                    CornerRadius="4"
+                                                    Padding="5,1"
+                                                    Background="{StaticResource DiscordBlurpleSubtleBrush}"
+                                                    Visibility="{x:Bind IsWhitelisted, Mode=OneWay, Converter={StaticResource BoolToVis}}">
+                                                    <TextBlock Text="{x:Bind svc:ServiceLocator.Localization.WhitelistedBadge, Mode=OneWay}" FontSize="9" FontWeight="Bold" Foreground="{StaticResource DiscordBlurpleLightBrush}" />
+                                                </Border>
+                                            </StackPanel>
+                                            <TextBlock Text="{x:Bind Subtitle}" FontSize="11" FontFamily="Consolas" Foreground="{StaticResource MutedTextBrush}" />
+                                        </StackPanel>
+
+                                        <Button
+                                            Grid.Column="3"
+                                            Tag="{x:Bind}"
+                                            Click="LeaveSingleGuild_Click"
+                                            IsEnabled="{x:Bind CanLeave, Mode=OneWay}"
+                                            Style="{StaticResource SubtleButtonStyle}"
+                                            Padding="10,5">
+                                            <TextBlock Text="{x:Bind svc:ServiceLocator.Localization.LeaveGuildButton, Mode=OneWay}" FontSize="11" Foreground="{StaticResource DangerRedBrush}" />
+                                        </Button>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ListView.ItemTemplate>
+                    </ListView>
+                </Grid>
+            </Border>
+
+            <!-- RIGHT: Server Text Channel Message Cleaner + Console -->
+            <Border Grid.Column="1" Style="{StaticResource CompactGlassCardStyle}">
+                <Grid RowSpacing="12">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+
+                    <StackPanel Grid.Row="0" Spacing="8">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <FontIcon Glyph="&#xE74D;" FontSize="14" Foreground="{StaticResource DiscordBlurpleLightBrush}" />
+                            <TextBlock Text="{x:Bind ViewModel.Loc.GuildChannelsTitle, Mode=OneWay}" FontSize="14" FontWeight="SemiBold" />
+                        </StackPanel>
+
+                        <TextBlock
+                            Text="{x:Bind ViewModel.Loc.SelectGuildPrompt, Mode=OneWay}"
+                            FontSize="12"
+                            Foreground="{StaticResource MutedTextBrush}"
+                            Visibility="{x:Bind ViewModel.HasSelectedGuild, Mode=OneWay, Converter={StaticResource InvBoolToVis}}" />
+
+                        <StackPanel Spacing="10" Visibility="{x:Bind ViewModel.HasSelectedGuild, Mode=OneWay, Converter={StaticResource BoolToVis}}">
+                            <Grid ColumnSpacing="8">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <ComboBox
+                                    Grid.Column="0"
+                                    HorizontalAlignment="Stretch"
+                                    ItemsSource="{x:Bind ViewModel.SelectedGuildChannels}"
+                                    SelectedItem="{x:Bind ViewModel.SelectedChannel, Mode=TwoWay}"
+                                    DisplayMemberPath="DisplayName"
+                                    CornerRadius="8" />
+                                <Button
+                                    Grid.Column="1"
+                                    Command="{x:Bind ViewModel.LoadChannelsForSelectedGuildCommand}"
+                                    Style="{StaticResource SubtleButtonStyle}"
+                                    Padding="10,6">
+                                    <FontIcon Glyph="&#xE72C;" FontSize="12" />
+                                </Button>
+                            </Grid>
+
+                            <TextBlock
+                                Text="{x:Bind ViewModel.Loc.NoTextChannelsFound, Mode=OneWay}"
+                                FontSize="11"
+                                Foreground="{StaticResource WarningAmberBrush}"
+                                Visibility="{x:Bind ViewModel.HasNoTextChannels, Mode=OneWay, Converter={StaticResource BoolToVis}}" />
+
+                            <Button
+                                Click="CleanGuildChannel_Click"
+                                IsEnabled="{x:Bind ViewModel.CanCleanSelectedChannel, Mode=OneWay}"
+                                Style="{StaticResource DangerButtonStyle}"
+                                HorizontalAlignment="Stretch">
+                                <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center">
+                                    <FontIcon Glyph="&#xE74D;" FontSize="13" />
+                                    <TextBlock Text="{x:Bind ViewModel.Loc.CleanSelectedChannelButton, Mode=OneWay}" FontSize="12" />
+                                </StackPanel>
+                            </Button>
+                        </StackPanel>
+                    </StackPanel>
+
+                    <Grid Grid.Row="1">
+                        <TextBlock Text="{x:Bind ViewModel.Loc.ConsoleTitle, Mode=OneWay}" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource MutedTextBrush}" VerticalAlignment="Center" />
+                        <Button
+                            HorizontalAlignment="Right"
+                            Content="{x:Bind ViewModel.Loc.ClearConsole, Mode=OneWay}"
+                            Command="{x:Bind ViewModel.ClearConsoleCommand}"
+                            Style="{StaticResource SubtleButtonStyle}"
+                            FontSize="11"
+                            Padding="8,3" />
+                    </Grid>
+
+                    <Border
+                        Grid.Row="2"
+                        CornerRadius="8"
+                        Background="{StaticResource ConsoleBackgroundBrush}"
+                        BorderBrush="{StaticResource GlassCardBorderBrush}"
+                        BorderThickness="1"
+                        Padding="10">
+                        <ListView ItemsSource="{x:Bind ViewModel.LogEntries}" SelectionMode="None">
+                            <ListView.ItemContainerStyle>
+                                <Style TargetType="ListViewItem">
+                                    <Setter Property="MinHeight" Value="22" />
+                                    <Setter Property="Padding" Value="2,2" />
+                                </Style>
+                            </ListView.ItemContainerStyle>
+                            <ListView.ItemTemplate>
+                                <DataTemplate x:DataType="x:String">
+                                    <TextBlock Text="{x:Bind}" FontFamily="Consolas" FontSize="11" Foreground="#D4D9E6" TextWrapping="Wrap" IsTextSelectionEnabled="True" />
+                                </DataTemplate>
+                            </ListView.ItemTemplate>
+                        </ListView>
+                    </Border>
+                </Grid>
+            </Border>
+        </Grid>
+    </Grid>
+</Page>

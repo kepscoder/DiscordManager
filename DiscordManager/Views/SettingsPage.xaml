@@ -1,0 +1,344 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Page
+    x:Class="DiscordManager.Views.SettingsPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:models="using:DiscordManager.Models"
+    xmlns:svc="using:DiscordManager.Services"
+    Background="Transparent">
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Spacing="16" MaxWidth="820" HorizontalAlignment="Left" Padding="0,0,8,24">
+
+            <!-- Header -->
+            <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                <FontIcon Glyph="&#xE713;" FontSize="18" Foreground="{StaticResource DiscordBlurpleLightBrush}" />
+                <TextBlock Text="{x:Bind ViewModel.Loc.SettingsHeader, Mode=OneWay}" Style="{StaticResource PageTitleStyle}" />
+            </StackPanel>
+
+            <InfoBar
+                IsOpen="{x:Bind ViewModel.HasStatusMessage, Mode=OneWay}"
+                IsClosable="False"
+                Message="{x:Bind ViewModel.StatusMessage, Mode=OneWay}"
+                Severity="{x:Bind GetSeverity(ViewModel.IsErrorStatus), Mode=OneWay}" />
+
+            <!-- CARD 1: Deletion Settings with 800/1200/2000/3000ms Presets (Image 2) -->
+            <Border Style="{StaticResource GlassCardStyle}" Padding="18">
+                <StackPanel Spacing="14">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <FontIcon Glyph="&#xE916;" FontSize="14" Foreground="{StaticResource DiscordBlurpleLightBrush}" />
+                        <TextBlock Text="{x:Bind ViewModel.Loc.DelayCardTitle, Mode=OneWay}" FontSize="14" FontWeight="SemiBold" />
+                    </StackPanel>
+
+                    <Grid ColumnSpacing="14">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <Slider
+                            Grid.Column="0"
+                            Minimum="500"
+                            Maximum="5000"
+                            StepFrequency="100"
+                            Value="{x:Bind ViewModel.DeleteDelayMs, Mode=TwoWay}"
+                            VerticalAlignment="Center" />
+                        <TextBlock
+                            Grid.Column="1"
+                            Text="{x:Bind ViewModel.DelayDisplayText, Mode=OneWay}"
+                            FontFamily="Consolas"
+                            FontSize="12"
+                            FontWeight="SemiBold"
+                            Foreground="#D8DFEE"
+                            VerticalAlignment="Center"
+                            MinWidth="54"
+                            TextAlignment="Right" />
+                    </Grid>
+
+                    <!-- 4 Quick Preset Buttons -->
+                    <Grid ColumnSpacing="10">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+
+                        <Button
+                            Grid.Column="0"
+                            Content="800ms"
+                            Command="{x:Bind ViewModel.SetDelay800Command}"
+                            HorizontalAlignment="Stretch"
+                            CornerRadius="8"
+                            Height="34"
+                            FontSize="12"
+                            Background="{x:Bind GetPresetBg(ViewModel.IsDelay800), Mode=OneWay}"
+                            BorderBrush="{x:Bind GetPresetBorder(ViewModel.IsDelay800), Mode=OneWay}"
+                            BorderThickness="1"
+                            Foreground="{x:Bind GetPresetFg(ViewModel.IsDelay800), Mode=OneWay}" />
+
+                        <Button
+                            Grid.Column="1"
+                            Content="1200ms"
+                            Command="{x:Bind ViewModel.SetDelay1200Command}"
+                            HorizontalAlignment="Stretch"
+                            CornerRadius="8"
+                            Height="34"
+                            FontSize="12"
+                            Background="{x:Bind GetPresetBg(ViewModel.IsDelay1200), Mode=OneWay}"
+                            BorderBrush="{x:Bind GetPresetBorder(ViewModel.IsDelay1200), Mode=OneWay}"
+                            BorderThickness="1"
+                            Foreground="{x:Bind GetPresetFg(ViewModel.IsDelay1200), Mode=OneWay}" />
+
+                        <Button
+                            Grid.Column="2"
+                            Content="2000ms"
+                            Command="{x:Bind ViewModel.SetDelay2000Command}"
+                            HorizontalAlignment="Stretch"
+                            CornerRadius="8"
+                            Height="34"
+                            FontSize="12"
+                            Background="{x:Bind GetPresetBg(ViewModel.IsDelay2000), Mode=OneWay}"
+                            BorderBrush="{x:Bind GetPresetBorder(ViewModel.IsDelay2000), Mode=OneWay}"
+                            BorderThickness="1"
+                            Foreground="{x:Bind GetPresetFg(ViewModel.IsDelay2000), Mode=OneWay}" />
+
+                        <Button
+                            Grid.Column="3"
+                            Content="3000ms"
+                            Command="{x:Bind ViewModel.SetDelay3000Command}"
+                            HorizontalAlignment="Stretch"
+                            CornerRadius="8"
+                            Height="34"
+                            FontSize="12"
+                            Background="{x:Bind GetPresetBg(ViewModel.IsDelay3000), Mode=OneWay}"
+                            BorderBrush="{x:Bind GetPresetBorder(ViewModel.IsDelay3000), Mode=OneWay}"
+                            BorderThickness="1"
+                            Foreground="{x:Bind GetPresetFg(ViewModel.IsDelay3000), Mode=OneWay}" />
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+            <!-- CARD 2: Exclusion / Whitelist Card (Image 2) -->
+            <Border Style="{StaticResource GlassCardStyle}" Padding="18">
+                <StackPanel Spacing="12">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <FontIcon Glyph="&#xE716;" FontSize="14" Foreground="{StaticResource DiscordBlurpleLightBrush}" />
+                        <TextBlock Text="{x:Bind ViewModel.Loc.WhitelistCardTitle, Mode=OneWay}" FontSize="14" FontWeight="SemiBold" />
+                    </StackPanel>
+
+                    <TextBlock Text="{x:Bind ViewModel.Loc.WhitelistCardDesc, Mode=OneWay}" FontSize="12" Foreground="{StaticResource MutedTextBrush}" TextWrapping="Wrap" />
+
+                    <Grid ColumnSpacing="8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="1.4*" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="130" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+
+                        <TextBox
+                            Grid.Column="0"
+                            Text="{x:Bind ViewModel.NewWhitelistId, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                            PlaceholderText="{x:Bind ViewModel.Loc.WhitelistIdPlaceholder, Mode=OneWay}"
+                            Background="{StaticResource InputBgBrush}"
+                            BorderBrush="{StaticResource GlassCardBorderBrush}"
+                            CornerRadius="8" />
+                        <TextBox
+                            Grid.Column="1"
+                            Text="{x:Bind ViewModel.NewWhitelistLabel, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                            PlaceholderText="{x:Bind ViewModel.Loc.WhitelistLabelPlaceholder, Mode=OneWay}"
+                            Background="{StaticResource InputBgBrush}"
+                            BorderBrush="{StaticResource GlassCardBorderBrush}"
+                            CornerRadius="8" />
+                        <ComboBox
+                            Grid.Column="2"
+                            HorizontalAlignment="Stretch"
+                            SelectedIndex="{x:Bind ViewModel.NewWhitelistKindIndex, Mode=TwoWay}"
+                            CornerRadius="8">
+                            <ComboBoxItem Content="{x:Bind ViewModel.Loc.WhitelistKindUser, Mode=OneWay}" />
+                            <ComboBoxItem Content="{x:Bind ViewModel.Loc.WhitelistKindChannel, Mode=OneWay}" />
+                            <ComboBoxItem Content="{x:Bind ViewModel.Loc.WhitelistKindServer, Mode=OneWay}" />
+                        </ComboBox>
+                        <Button
+                            Grid.Column="3"
+                            Content="{x:Bind ViewModel.Loc.AddWhitelistButton, Mode=OneWay}"
+                            Command="{x:Bind ViewModel.AddWhitelistCommand}"
+                            Style="{StaticResource SubtleButtonStyle}"
+                            Height="34" />
+                    </Grid>
+
+                    <CheckBox
+                        IsChecked="{x:Bind ViewModel.HideWhitelistedInLists, Mode=TwoWay}"
+                        Content="{x:Bind ViewModel.Loc.HideWhitelistedToggle, Mode=OneWay}"
+                        FontSize="12"
+                        Foreground="{StaticResource MutedTextBrush}" />
+
+                    <TextBlock
+                        Text="{x:Bind ViewModel.Loc.WhitelistEmpty, Mode=OneWay}"
+                        FontSize="12"
+                        FontStyle="Italic"
+                        Foreground="{StaticResource SectionLabelBrush}"
+                        Visibility="{x:Bind ViewModel.HasNoWhitelistEntries, Mode=OneWay, Converter={StaticResource BoolToVis}}" />
+
+                    <ListView ItemsSource="{x:Bind ViewModel.WhitelistEntries}" SelectionMode="None" MaxHeight="220">
+                        <ListView.ItemContainerStyle>
+                            <Style TargetType="ListViewItem">
+                                <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                                <Setter Property="Padding" Value="0,3" />
+                            </Style>
+                        </ListView.ItemContainerStyle>
+                        <ListView.ItemTemplate>
+                            <DataTemplate x:DataType="models:WhitelistEntry">
+                                <Border
+                                    CornerRadius="8"
+                                    Padding="12,8"
+                                    Background="{StaticResource GlassSubtleBackground}"
+                                    BorderBrush="{StaticResource GlassCardBorderBrush}"
+                                    BorderThickness="1">
+                                    <Grid ColumnSpacing="10">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+
+                                        <Border CornerRadius="4" Padding="6,2" Background="{StaticResource DiscordBlurpleSubtleBrush}" VerticalAlignment="Center">
+                                            <TextBlock Text="{x:Bind Kind}" FontSize="10" FontWeight="SemiBold" Foreground="{StaticResource DiscordBlurpleLightBrush}" />
+                                        </Border>
+
+                                        <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="1">
+                                            <TextBlock Text="{x:Bind DisplayLabel}" FontSize="12" FontWeight="SemiBold" />
+                                            <TextBlock Text="{x:Bind Id}" FontSize="11" FontFamily="Consolas" Foreground="{StaticResource MutedTextBrush}" IsTextSelectionEnabled="True" />
+                                        </StackPanel>
+
+                                        <Button
+                                            Grid.Column="2"
+                                            Tag="{x:Bind}"
+                                            Click="RemoveWhitelist_Click"
+                                            Style="{StaticResource DangerButtonStyle}"
+                                            Padding="10,4">
+                                            <TextBlock Text="{x:Bind svc:ServiceLocator.Localization.RemoveButton, Mode=OneWay}" FontSize="11" />
+                                        </Button>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ListView.ItemTemplate>
+                    </ListView>
+                </StackPanel>
+            </Border>
+
+            <!-- CARD 3: Token Management (Image 2) -->
+            <Border Style="{StaticResource GlassCardStyle}" Padding="18">
+                <StackPanel Spacing="12">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <FontIcon Glyph="&#xE8D7;" FontSize="14" Foreground="{StaticResource DiscordBlurpleLightBrush}" />
+                        <TextBlock Text="{x:Bind ViewModel.Loc.TokenManagementTitle, Mode=OneWay}" FontSize="14" FontWeight="SemiBold" />
+                    </StackPanel>
+
+                    <Border
+                        CornerRadius="8"
+                        Padding="14,12"
+                        Background="{StaticResource GlassSubtleBackground}"
+                        BorderBrush="{StaticResource GlassCardBorderBrush}"
+                        BorderThickness="1">
+                        <Grid ColumnSpacing="12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <FontIcon Glyph="&#xE8D7;" FontSize="15" Foreground="{StaticResource SuccessGreenBrush}" VerticalAlignment="Center" />
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="1">
+                                <TextBlock Text="{x:Bind ViewModel.TokenStatusTitle, Mode=OneWay}" FontSize="13" FontWeight="SemiBold" />
+                                <TextBlock Text="{x:Bind ViewModel.TokenUserHandle, Mode=OneWay}" FontSize="11" Foreground="{StaticResource MutedTextBrush}" />
+                            </StackPanel>
+                            <Ellipse Grid.Column="2" Width="8" Height="8" Fill="{StaticResource SuccessGreenBrush}" VerticalAlignment="Center" />
+                        </Grid>
+                    </Border>
+
+                    <Button
+                        Command="{x:Bind ViewModel.ClearTokenAndLogoutCommand}"
+                        Style="{StaticResource DangerButtonStyle}"
+                        HorizontalAlignment="Stretch"
+                        Height="38">
+                        <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center">
+                            <FontIcon Glyph="&#xE74D;" FontSize="13" />
+                            <TextBlock Text="{x:Bind ViewModel.Loc.ClearSavedTokenButton, Mode=OneWay}" FontSize="12" FontWeight="SemiBold" />
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+            </Border>
+
+            <!-- CARD 4: Language Switcher -->
+            <Border Style="{StaticResource GlassCardStyle}" Padding="18">
+                <Grid ColumnSpacing="16">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Spacing="3" VerticalAlignment="Center">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <FontIcon Glyph="&#xE774;" FontSize="14" Foreground="{StaticResource DiscordBlurpleLightBrush}" />
+                            <TextBlock Text="{x:Bind ViewModel.Loc.LanguageCardTitle, Mode=OneWay}" FontSize="14" FontWeight="SemiBold" />
+                        </StackPanel>
+                        <TextBlock Text="{x:Bind ViewModel.Loc.LanguageCardDesc, Mode=OneWay}" FontSize="12" Foreground="{StaticResource MutedTextBrush}" />
+                    </StackPanel>
+                    <ComboBox
+                        Grid.Column="1"
+                        Width="170"
+                        SelectedIndex="{x:Bind ViewModel.SelectedLanguageIndex, Mode=TwoWay}"
+                        CornerRadius="8"
+                        VerticalAlignment="Center">
+                        <ComboBoxItem Content="{x:Bind ViewModel.Loc.TurkishOption, Mode=OneWay}" />
+                        <ComboBoxItem Content="{x:Bind ViewModel.Loc.EnglishOption, Mode=OneWay}" />
+                    </ComboBox>
+                </Grid>
+            </Border>
+
+            <!-- Primary Save Button (Image 2) -->
+            <Button
+                Command="{x:Bind ViewModel.SaveSettingsCommand}"
+                Style="{StaticResource PrimaryAccentButtonStyle}"
+                HorizontalAlignment="Left"
+                Padding="20,10">
+                <TextBlock Text="{x:Bind ViewModel.Loc.SaveSettingsButton, Mode=OneWay}" FontSize="13" FontWeight="SemiBold" />
+            </Button>
+
+            <!-- CARD 5: ABOUT SECTION (Image 2 Bottom Card) -->
+            <Border Style="{StaticResource GlassCardStyle}" Padding="18">
+                <StackPanel Spacing="12">
+                    <TextBlock Text="{x:Bind ViewModel.Loc.AboutSectionTitle, Mode=OneWay}" Style="{StaticResource SectionHeadingStyle}" />
+
+                    <Grid>
+                        <TextBlock Text="{x:Bind ViewModel.Loc.AboutVersionLabel, Mode=OneWay}" FontSize="12" Foreground="{StaticResource MutedTextBrush}" />
+                        <TextBlock HorizontalAlignment="Right" Text="1.0.0" FontSize="12" FontFamily="Consolas" />
+                    </Grid>
+
+                    <Grid>
+                        <TextBlock Text="{x:Bind ViewModel.Loc.AboutApiLabel, Mode=OneWay}" FontSize="12" Foreground="{StaticResource MutedTextBrush}" />
+                        <TextBlock HorizontalAlignment="Right" Text="v9" FontSize="12" FontFamily="Consolas" />
+                    </Grid>
+
+                    <Grid>
+                        <TextBlock Text="{x:Bind ViewModel.Loc.AboutPlatformLabel, Mode=OneWay}" FontSize="12" Foreground="{StaticResource MutedTextBrush}" />
+                        <TextBlock HorizontalAlignment="Right" Text="WinUI 3 / .NET 8" FontSize="12" FontFamily="Consolas" />
+                    </Grid>
+
+                    <Grid>
+                        <TextBlock Text="{x:Bind ViewModel.Loc.AboutDataDirLabel, Mode=OneWay}" FontSize="12" Foreground="{StaticResource MutedTextBrush}" VerticalAlignment="Center" />
+                        <StackPanel HorizontalAlignment="Right" Orientation="Horizontal" Spacing="8">
+                            <TextBlock Text="{x:Bind ViewModel.DataDirectoryPath}" FontSize="11" FontFamily="Consolas" Foreground="{StaticResource DiscordBlurpleLightBrush}" VerticalAlignment="Center" IsTextSelectionEnabled="True" />
+                            <Button
+                                Command="{x:Bind ViewModel.OpenDataFolderCommand}"
+                                Style="{StaticResource SubtleButtonStyle}"
+                                Padding="8,4">
+                                <FontIcon Glyph="&#xE838;" FontSize="12" />
+                            </Button>
+                        </StackPanel>
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+        </StackPanel>
+    </ScrollViewer>
+</Page>
